@@ -275,12 +275,31 @@ def extract_all_store_links_and_pure_images(page_url):
                     "platform": platform,
                 })
 
+        had_no_direct_links = not found_stores
+
         # 🚫 需要美國 VPN 才能領取的 Epic 遊戲：直接移除，不推播
-        if US_VPN_PATTERN.search(page_text):
+        needs_us_vpn = bool(US_VPN_PATTERN.search(page_text))
+        if needs_us_vpn:
             before = len(found_stores)
             found_stores = [item for item in found_stores if item["platform"] != "Epic Games"]
             if len(found_stores) < before:
                 print("   🚫 文章註明須使用美國 VPN，已略過 Epic 連結。")
+
+        # 🔧 備援：文章沒有給任何直接商店網址（只有站內轉址 /open/xxx），
+        # 但內嵌了 Steam 小工具時，用小工具的 App ID 組出 Steam 連結。
+        # 只對標題有「Steam」的文章啟用（Epic 文章也常嵌 Steam 小工具，不能誤抓）。
+        title_tag = inner_soup.select_one('h1.entry-title, h1')
+        article_title = title_tag.get_text() if title_tag else ""
+        if had_no_direct_links and not needs_us_vpn and widget_steam_urls and "steam" in article_title.lower():
+            for widget_url in widget_steam_urls:
+                app_id = widget_url.split('/app/')[1].split('/')[0]
+                name = resolve_app_id_name(app_id, steam_app_cache)
+                found_stores.append({
+                    "link": widget_url,
+                    "name": name,
+                    "platform": "Steam",
+                })
+            print(f"   🔧 文章無直接商店網址，已用 Steam 小工具補上 {len(widget_steam_urls)} 個連結。")
 
     except Exception as e:
         print(f"   ⚠️ 解析文章頁面失敗 ({page_url}): {e}")
