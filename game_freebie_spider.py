@@ -371,6 +371,10 @@ def process_article(article_url, title):
         print("   ⚠️ 無有效商店連結。")
         return False
 
+    # 標題含 DLC 的文章：在標題前加註「僅 DLC」，提醒本體不一定免費
+    if re.search(r"\bDLC\b", title, re.IGNORECASE):
+        title = f"【僅 DLC】{title}"
+
     send_to_discord_clean_images(title, store_items, widget_urls, main_img, steam_app_cache)
     return True
 
