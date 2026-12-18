@@ -41,6 +41,9 @@ SCRAPER = cloudscraper.create_scraper(
 BAD_HREF_KEYWORDS = ["galaxy", "login", "support", "privacy", "download", "/u/", "account", "cart", "order", "checkout"]
 GENERIC_TEXT_KEYWORDS = ["點擊", "這裡", "商店頁面"]
 
+# 文章內若出現「須使用美國VPN」之類的字樣，代表該 Epic 遊戲台灣區領不到，不要推播
+US_VPN_PATTERN = re.compile(r"(美國|美區|美服|US)\s*VPN", re.IGNORECASE)
+
 
 # ------------------------------------------------------------------
 # 歷史紀錄
@@ -271,6 +274,13 @@ def extract_all_store_links_and_pure_images(page_url):
                     "name": clean_name,
                     "platform": platform,
                 })
+
+        # 🚫 需要美國 VPN 才能領取的 Epic 遊戲：直接移除，不推播
+        if US_VPN_PATTERN.search(page_text):
+            before = len(found_stores)
+            found_stores = [item for item in found_stores if item["platform"] != "Epic Games"]
+            if len(found_stores) < before:
+                print("   🚫 文章註明須使用美國 VPN，已略過 Epic 連結。")
 
     except Exception as e:
         print(f"   ⚠️ 解析文章頁面失敗 ({page_url}): {e}")
