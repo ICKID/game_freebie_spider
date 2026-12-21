@@ -19,6 +19,11 @@ HISTORY_FILE = "posted_links.txt"
 MAX_RETRIES = 3
 RETRY_DELAY_SECONDS = 5
 
+# 同一款遊戲推播後，這麼多天內不會再推（不論來源）；超過就當作新的限免重新推播
+REPOST_WINDOW_DAYS = 14
+# 「遊戲身分」紀錄保留天數（要比上面的天數長）
+SEEN_KEEP_DAYS = 60
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -70,9 +75,56 @@ def load_history():
 
 
 def save_history(history_set):
+    cutoff = time.time() - SEEN_KEEP_DAYS * 86400
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        for link in sorted(history_set):
-            f.write(f"{link}\n")
+        for entry in sorted(history_set):
+            # 太舊的「遊戲身分」紀錄已經沒有用處，存檔時順便清掉，避免檔案越來越大
+            if entry.startswith("seen:") and (parse_seen_time(entry) or cutoff) < cutoff:
+                continue
+            f.write(f"{entry}\n")
+
+
+# ------------------------------------------------------------------
+# 跨來源重複判斷：用「遊戲身分」+ 時間視窗
+# 不管這款遊戲是從哪個來源推播的，REPOST_WINDOW_DAYS 天內都不會再推第二次；
+# 超過這個天數再次限免，就視為新的活動重新推播。
+# ------------------------------------------------------------------
+
+def canonical_game_id(platform, link):
+    """從商店網址取出遊戲身分（Steam App ID / Epic slug / GOG slug）。取不到回傳 None。"""
+    link = link.split('?')[0].rstrip('/')
+    if platform == "Steam":
+        m = re.search(r"/app/(\d+)", link)
+        return f"steam:{m.group(1)}" if m else None
+    if platform == "Epic Games":
+        m = re.search(r"/p/([^/]+)$", link)
+        return f"epic:{m.group(1)}" if m else None
+    if platform == "GOG":
+        m = re.search(r"/game/([^/]+)$", link)
+        return f"gog:{m.group(1)}" if m else None
+    return None
+
+
+def parse_seen_time(entry):
+    try:
+        return float(entry.rsplit("@", 1)[1])
+    except (IndexError, ValueError):
+        return None
+
+
+def recently_posted(history, game_id):
+    prefix = f"seen:{game_id}@"
+    now = time.time()
+    for entry in history:
+        if entry.startswith(prefix):
+            ts = parse_seen_time(entry)
+            if ts is not None and now - ts < REPOST_WINDOW_DAYS * 86400:
+                return True
+    return False
+
+
+def mark_posted(history, game_id):
+    history.add(f"seen:{game_id}@{int(time.time())}")
 
 
 # ------------------------------------------------------------------
@@ -628,9 +680,17 @@ def run_api_sources(history, ignore_history=False):
             ok_platforms |= platforms
 
         for item in items:
-            if not ignore_history and item["key"] in history:
-                print(f"   Skip: {item['title'][:30]}...")
-                continue
+            game_ids = [
+                gid for gid in (canonical_game_id(s["platform"], s["link"]) for s in item["store_items"]) if gid
+            ]
+            if not ignore_history:
+                if item["key"] in history:
+                    print(f"   Skip: {item['title'][:30]}...")
+                    continue
+                if game_ids and all(recently_posted(history, gid) for gid in game_ids):
+                    print(f"   Skip（{REPOST_WINDOW_DAYS} 天內已從其他來源推播過）: {item['title'][:30]}...")
+                    history.add(item["key"])
+                    continue
 
             title = f"【僅 DLC】{item['title']}" if item["is_dlc"] else item["title"]
             print(f"   New: {title[:40]}...")
@@ -642,6 +702,8 @@ def run_api_sources(history, ignore_history=False):
                 posted += 1
                 if not ignore_history:
                     history.add(item["key"])
+                    for gid in game_ids:
+                        mark_posted(history, gid)
 
     return ok_platforms, posted
 
@@ -729,25 +791,41 @@ def send_to_discord_clean_images(title, store_items, widget_steam_urls, freestea
 # 備援：freesteam.games 文章解析（API 失敗時才會用到）
 # ------------------------------------------------------------------
 
-def process_article(article_url, title, exclude_platforms=frozenset()):
+def process_article(article_url, title, exclude_platforms=frozenset(), history=None):
     """
-    解析一篇文章並發送到 Discord。回傳 True 代表有抓到有效商店連結。
+    解析一篇文章並發送到 Discord。回傳 True 代表有推播。
     exclude_platforms：已由 API 處理過的平台，這裡直接略過，避免重複推播。
+    history：有給的話，會跳過近期已推播過的遊戲，並在推播後記錄遊戲身分。
     """
     print(f"   解析文章: {title[:30]}...")
     store_items, widget_urls, main_img, steam_app_cache = extract_all_store_links_and_pure_images(article_url)
     store_items = [item for item in store_items if item["platform"] not in exclude_platforms]
 
+    if history is not None:
+        fresh = []
+        for item in store_items:
+            gid = canonical_game_id(item["platform"], item["link"])
+            if gid and recently_posted(history, gid):
+                print(f"   Skip（{REPOST_WINDOW_DAYS} 天內已推播過）: {item['name']}")
+                continue
+            fresh.append(item)
+        store_items = fresh
+
     if not store_items:
-        print("   ⚠️ 無有效商店連結。")
+        print("   ⚠️ 無有效商店連結（或都已推播過）。")
         return False
 
     # 標題含 DLC 的文章：在標題前加註「僅 DLC」，提醒本體不一定免費
     if re.search(r"\bDLC\b", title, re.IGNORECASE):
         title = f"【僅 DLC】{title}"
 
-    send_to_discord_clean_images(title, store_items, widget_urls, main_img, steam_app_cache)
-    return True
+    sent = send_to_discord_clean_images(title, store_items, widget_urls, main_img, steam_app_cache)
+    if sent and history is not None:
+        for item in store_items:
+            gid = canonical_game_id(item["platform"], item["link"])
+            if gid:
+                mark_posted(history, gid)
+    return bool(sent)
 
 
 # ------------------------------------------------------------------
@@ -806,7 +884,7 @@ def run_freesteam_fallback(history, exclude_platforms):
                 continue
 
             print(f"   New Article: {title[:20]}...")
-            if process_article(article_url, title, exclude_platforms):
+            if process_article(article_url, title, exclude_platforms, history):
                 count += 1
             history.add(article_url)
 
