@@ -1,3 +1,5 @@
+epic:demonic-mahjong-b2778d:202612221600
+gog:3894
 https://freesteam.games/alienware-tape-101-liminal-descent-beta
 https://freesteam.games/epic-1000xresist
 https://freesteam.games/epic-alone-with-you
@@ -107,3 +109,5 @@ https://freesteam.games/steam-world-of-warships-ning-hai-dlc
 https://freesteam.games/steam-yet-another-zombie-defense-hd
 https://freesteam.games/ubisoft-for-honor
 https://freesteam.games/ubisoft-tom-clancys-ghost-recon-future-soldier
+seen:epic:demonic-mahjong-b2778d@1797882471
+seen:gog:circle_empires@1797882477
