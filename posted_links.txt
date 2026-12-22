@@ -84,6 +84,7 @@ https://freesteam.games/steam-deponia
 https://freesteam.games/steam-dying-light-the-beast-discharge-weapon-pack-dlc
 https://freesteam.games/steam-edge-of-memories-legacy-costume-pack-dlc
 https://freesteam.games/steam-epic-dying-light-2dlcs
+https://freesteam.games/steam-epic-train-sim-world-7-metrolink-holiday-train-pack-dlc
 https://freesteam.games/steam-explosive-odds-supporter-pack-dlc
 https://freesteam.games/steam-fireside-feelings
 https://freesteam.games/steam-gear-club-signature-pack-dlc
@@ -111,3 +112,4 @@ https://freesteam.games/ubisoft-for-honor
 https://freesteam.games/ubisoft-tom-clancys-ghost-recon-future-soldier
 seen:epic:demonic-mahjong-b2778d@1797882471
 seen:gog:circle_empires@1797882477
+seen:steam:4680240@1797907863
