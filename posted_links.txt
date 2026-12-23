@@ -1,5 +1,6 @@
 epic:demonic-mahjong-b2778d:202612221600
 epic:dungeon-clawler-e9f16f:202612231600
+epic:fortune-seller-218103:202612241600
 gog:3894
 https://freesteam.games/alienware-tape-101-liminal-descent-beta
 https://freesteam.games/epic-1000xresist
@@ -22,6 +23,7 @@ https://freesteam.games/epic-demonic-mahjong
 https://freesteam.games/epic-dungeon-clawler
 https://freesteam.games/epic-flotsam
 https://freesteam.games/epic-foretales
+https://freesteam.games/epic-fortune-seller
 https://freesteam.games/epic-gethigh-exe
 https://freesteam.games/epic-gladiator-blades-of-fury-quiztopia
 https://freesteam.games/epic-gmh-good-morning-human
@@ -114,5 +116,6 @@ https://freesteam.games/ubisoft-for-honor
 https://freesteam.games/ubisoft-tom-clancys-ghost-recon-future-soldier
 seen:epic:demonic-mahjong-b2778d@1797882471
 seen:epic:dungeon-clawler-e9f16f@1797959405
+seen:epic:fortune-seller-218103@1798058577
 seen:gog:circle_empires@1797882477
 seen:steam:4680240@1797907863
