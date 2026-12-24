@@ -1,6 +1,7 @@
 epic:demonic-mahjong-b2778d:202612221600
 epic:dungeon-clawler-e9f16f:202612231600
 epic:fortune-seller-218103:202612241600
+epic:sea-of-stars-sunset-edition-c9cf97:202612251600
 gog:3894
 https://freesteam.games/alienware-tape-101-liminal-descent-beta
 https://freesteam.games/epic-1000xresist
@@ -41,6 +42,7 @@ https://freesteam.games/epic-otxo-sol-cesto
 https://freesteam.games/epic-plateup
 https://freesteam.games/epic-project-first-contact
 https://freesteam.games/epic-rival-stars-horse-racing-breathedge
+https://freesteam.games/epic-sea-of-stars-sunset-edition
 https://freesteam.games/epic-shogun-showdown-mindcop
 https://freesteam.games/epic-sker-ritual
 https://freesteam.games/epic-sker-ritual-home
@@ -117,5 +119,6 @@ https://freesteam.games/ubisoft-tom-clancys-ghost-recon-future-soldier
 seen:epic:demonic-mahjong-b2778d@1797882471
 seen:epic:dungeon-clawler-e9f16f@1797959405
 seen:epic:fortune-seller-218103@1798058577
+seen:epic:sea-of-stars-sunset-edition-c9cf97@1798142653
 seen:gog:circle_empires@1797882477
 seen:steam:4680240@1797907863
