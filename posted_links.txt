@@ -2,6 +2,7 @@ epic:deathloop:202612261600
 epic:demonic-mahjong-b2778d:202612221600
 epic:dungeon-clawler-e9f16f:202612231600
 epic:fortune-seller-218103:202612241600
+epic:monument-valley-3-e8f642:202612281600
 epic:sea-of-stars-sunset-edition-c9cf97:202612251600
 epic:unbeatable-e0ea49:202612271600
 gog:3894
@@ -123,6 +124,7 @@ seen:epic:deathloop@1798225018
 seen:epic:demonic-mahjong-b2778d@1797882471
 seen:epic:dungeon-clawler-e9f16f@1797959405
 seen:epic:fortune-seller-218103@1798058577
+seen:epic:monument-valley-3-e8f642@1798402270
 seen:epic:sea-of-stars-sunset-edition-c9cf97@1798142653
 seen:epic:unbeatable-e0ea49@1798314314
 seen:gog:circle_empires@1797882477
