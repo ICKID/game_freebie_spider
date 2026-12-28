@@ -453,7 +453,7 @@ def extract_all_store_links_and_pure_images(page_url):
 
 # ------------------------------------------------------------------
 # 主要資料來源：Epic 官方 API + GamerPower API（Steam / GOG）
-# 每個來源都回傳 (items, ok)；ok=False 代表這個來源本次失敗，會啟動 freesteam 備援。
+# 每個來源都回傳 (items, ok)；ok=False 代表這個來源本次失敗，會在 log 提醒，由 freesteam 補上。
 # item 格式：{"key", "title", "store_items", "covers", "end_ts", "is_dlc"}
 # ------------------------------------------------------------------
 
@@ -646,7 +646,7 @@ def fetch_gamerpower_items(cache):
                 "is_dlc": is_dlc,
             })
 
-    # 有候選項目但全部無法解析轉址，多半是被擋下而不是真的沒有 → 視為失敗，讓備援接手
+    # 有候選項目但全部無法解析轉址，多半是被擋下而不是真的沒有 → 視為失敗，讓 log 提醒並由 freesteam 補上
     if candidates and skipped_unresolved == candidates and not items:
         print("⚠️ GamerPower 的所有項目都無法解析轉址，視為此來源失敗。")
         ok = False
@@ -658,7 +658,7 @@ def fetch_gamerpower_items(cache):
 def run_api_sources(history, ignore_history=False):
     """
     依序處理各 API 來源並推播。回傳 (成功的平台集合, 推播數量)。
-    成功的平台集合會交給 freesteam 備援去排除，避免同一款遊戲重複推播。
+    成功的平台集合僅用於 log 提醒；跨來源的重複由「遊戲身分」判斷擋掉。
     """
     cache = {}
     ok_platforms = set()
@@ -788,7 +788,7 @@ def send_to_discord_clean_images(title, store_items, widget_steam_urls, freestea
 
 
 # ------------------------------------------------------------------
-# 備援：freesteam.games 文章解析（API 失敗時才會用到）
+# 補充來源：freesteam.games 文章解析（每次執行都會檢查）
 # ------------------------------------------------------------------
 
 def process_article(article_url, title, exclude_platforms=frozenset(), history=None):
@@ -850,15 +850,15 @@ def run_test_mode():
 
 def run_freesteam_fallback(history, exclude_platforms):
     """
-    備援流程：解析 freesteam.games 的限免文章。只在 API 來源失敗時呼叫。
+    解析 freesteam.games 的限免文章，補上 API 沒收錄的項目。
     exclude_platforms 是 API 已經成功處理的平台，會被排除以免重複推播。
     不負責存檔，由呼叫端統一 save_history。
     """
-    print("🛟 啟動備援：改從 freesteam.games 取得資料。")
+    print("🔎 查詢來源：freesteam.games（補充）")
     count = 0
     response = fetch_url(URL_FREESTEAM, timeout=15, label="限免列表頁")
     if response is None:
-        print("❌ 備援也無法取得限免列表頁。")
+        print("❌ 無法取得 freesteam 限免列表頁。")
         return 0
 
     try:
@@ -889,7 +889,7 @@ def run_freesteam_fallback(history, exclude_platforms):
             history.add(article_url)
 
     except Exception as e:
-        print(f"❌ 備援流程發生異常: {e}")
+        print(f"❌ freesteam 流程發生異常: {e}")
 
     return count
 
@@ -898,20 +898,24 @@ def run_scheduled_mode():
     history = load_history()
     print(f"📋 載入歷史紀錄，目前已記憶了 {len(history)} 筆。")
 
+    # 1) 主要來源：官方 API（Epic 官方限免、GamerPower 的 Steam / GOG）
     ok_platforms, posted = run_api_sources(history)
     all_platforms = {"Epic Games", "Steam", "GOG"}
+    failed = all_platforms - ok_platforms
+    if failed:
+        print(f"⚠️ 以下平台的 API 來源本次失敗：{', '.join(sorted(failed))}（freesteam 會補上）。")
 
-    if ok_platforms != all_platforms:
-        failed = ", ".join(sorted(all_platforms - ok_platforms))
-        print(f"⚠️ 以下平台的 API 來源本次失敗：{failed}，啟用 freesteam 備援。")
-        posted += run_freesteam_fallback(history, exclude_platforms=ok_platforms)
+    # 2) 補充來源：freesteam 每次都檢查。
+    #    API 沒收錄的項目（例如開發商自己調成 100% 折扣的 Epic 遊戲）靠它補上；
+    #    API 已經推播過的遊戲，會由「遊戲身分」的重複判斷擋掉。
+    posted += run_freesteam_fallback(history, exclude_platforms=frozenset())
 
     save_history(history)
     print(f"   自動排程處理完畢，共推播了 {posted} 則全新限免！")
 
 
 def main():
-    print("🚀 限免推播程式啟動（Epic 官方 API + GamerPower，freesteam 備援）...")
+    print("🚀 限免推播程式啟動（Epic 官方 API + GamerPower + freesteam 補充）...")
 
     if IS_TEST_MODE and TEST_URL:
         run_test_mode()
