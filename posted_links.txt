@@ -24,6 +24,7 @@ https://freesteam.games/epic-cardpocalypse-albion-online-epic-mage-bundle
 https://freesteam.games/epic-cat-named-mojave
 https://freesteam.games/epic-contractor-the-clean-up-part-ii
 https://freesteam.games/epic-courier-of-the-dead
+https://freesteam.games/epic-deathloop
 https://freesteam.games/epic-demonic-mahjong
 https://freesteam.games/epic-dungeon-clawler
 https://freesteam.games/epic-flotsam
@@ -40,6 +41,7 @@ https://freesteam.games/epic-knightica
 https://freesteam.games/epic-luto-echo-generation
 https://freesteam.games/epic-mafia-hotel
 https://freesteam.games/epic-mark-of-the-deep
+https://freesteam.games/epic-monument-valley-3
 https://freesteam.games/epic-my-time-at-sandrock
 https://freesteam.games/epic-norush-tower-edition
 https://freesteam.games/epic-otxo-sol-cesto
@@ -56,7 +58,9 @@ https://freesteam.games/epic-spider-fox
 https://freesteam.games/epic-strange-antiquities
 https://freesteam.games/epic-terrascape-out-of-sight
 https://freesteam.games/epic-terraspace
+https://freesteam.games/epic-the-seven-enchantments
 https://freesteam.games/epic-together-after-dark
+https://freesteam.games/epic-two-skateboards-driving-simulator
 https://freesteam.games/epic-vanakan
 https://freesteam.games/epic-voidtrain-big-catch-tour-de-void-dlc
 https://freesteam.games/epic-wondering-heart-pinlody-midnight-gold
@@ -126,6 +130,8 @@ seen:epic:dungeon-clawler-e9f16f@1797959405
 seen:epic:fortune-seller-218103@1798058577
 seen:epic:monument-valley-3-e8f642@1798402270
 seen:epic:sea-of-stars-sunset-edition-c9cf97@1798142653
+seen:epic:the-seven-enchantments-374db8@1798433696
+seen:epic:two-skateboards-driving-simulator-c0ea1f@1798433700
 seen:epic:unbeatable-e0ea49@1798314314
 seen:gog:circle_empires@1797882477
 seen:gog:memoria@1798225021
