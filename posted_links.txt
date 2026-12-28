@@ -1,3 +1,4 @@
+epic:alien-isolation:202612291600
 epic:deathloop:202612261600
 epic:demonic-mahjong-b2778d:202612221600
 epic:dungeon-clawler-e9f16f:202612231600
@@ -9,6 +10,7 @@ gog:3894
 gog:3910
 https://freesteam.games/alienware-tape-101-liminal-descent-beta
 https://freesteam.games/epic-1000xresist
+https://freesteam.games/epic-alien-isolation
 https://freesteam.games/epic-alone-with-you
 https://freesteam.games/epic-astral-ascent-luftrausers
 https://freesteam.games/epic-astrea-mechabellum
@@ -124,6 +126,7 @@ https://freesteam.games/steam-world-of-warships-ning-hai-dlc
 https://freesteam.games/steam-yet-another-zombie-defense-hd
 https://freesteam.games/ubisoft-for-honor
 https://freesteam.games/ubisoft-tom-clancys-ghost-recon-future-soldier
+seen:epic:alien-isolation@1798494174
 seen:epic:deathloop@1798225018
 seen:epic:demonic-mahjong-b2778d@1797882471
 seen:epic:dungeon-clawler-e9f16f@1797959405
