@@ -8,6 +8,7 @@ epic:sea-of-stars-sunset-edition-c9cf97:202612251600
 epic:unbeatable-e0ea49:202612271600
 gog:3894
 gog:3910
+gog:3921
 https://freesteam.games/alienware-tape-101-liminal-descent-beta
 https://freesteam.games/epic-1000xresist
 https://freesteam.games/epic-alien-isolation
@@ -137,6 +138,7 @@ seen:epic:sea-of-stars-sunset-edition-c9cf97@1798142653
 seen:epic:the-seven-enchantments-374db8@1798433696
 seen:epic:two-skateboards-driving-simulator-c0ea1f@1798433700
 seen:epic:unbeatable-e0ea49@1798314314
+seen:gog:annas_quest@1798644560
 seen:gog:circle_empires@1797882477
 seen:gog:memoria@1798225021
 seen:steam:4680240@1797907863
